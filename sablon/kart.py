@@ -3,7 +3,7 @@
 
 Kullanım:
   python3 kart.py --etiket "SON DAKİKA" --baslik "Başlık" --stil foto --foto foto.jpg --cikti kart.png
-Stiller: foto (başlık üstte, foto altta), tamfoto (foto arkada, italik başlık), yazi (sadece italik serif), metin (fotoğrafsız kalın başlık + alt metin)
+Stiller: foto (başlık üstte, foto altta), tamfoto (foto arkada, italik başlık), yazi (sadece italik serif), metin (fotoğrafsız kalın başlık + alt metin), slayt (carousel için tam fotoğraf + küçük @yeninesilmag)
 Etiketler: SON DAKİKA, MAGAZİN, VİRAL, İNFLUENCER, NOSTALJİ, SENCE?, AŞK DOSYASI, DİZİ, BUNU BİLİYOR MUYDUN?
 """
 import argparse, base64, html, mimetypes, os, subprocess, tempfile
@@ -41,6 +41,9 @@ def build_html(etiket, baslik, stil, foto, alt, odak="center 25%"):
         body = f"""<div class="card full" style="background-image:url('{img}')">
           <div class="shade"></div><div class="tag">{e}{dot}</div>
           <div class="bottom"><div class="serif white">{b}</div><div class="acc white">{HESAP}</div></div></div>"""
+    elif stil == "slayt":
+        body = f"""<div class="card full" style="background-image:url('{img}');justify-content:flex-end">
+          <div class="bottom"><span class="pill">{HESAP}</span></div></div>"""
     elif stil == "yazi":
         body = f"""<div class="card" style="background:{card_bg}"><div class="tag">{e}{dot}</div>
           <div class="serif big">{b}</div><div class="rule"></div>
@@ -71,7 +74,7 @@ def build_html(etiket, baslik, stil, foto, alt, odak="center 25%"):
     .photo{{flex:1;margin-top:44px;border-radius:44px;background-size:cover;background-position:{odak}}}
     .full{{background-size:cover;background-position:{odak};justify-content:space-between}}
     .shade{{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 45%,rgba(40,0,10,.75) 100%)}}
-    .bottom{{position:relative;z-index:2}} .white{{color:#fff}}
+    .bottom{{position:relative;z-index:2}} .pill{{background:rgba(251,243,234,.92);color:#141414;font:600 34px Inter,sans-serif;padding:12px 26px;border-radius:16px}} .white{{color:#fff}}
     </style></head><body>{body}</body></html>"""
 
 
@@ -88,9 +91,9 @@ def render(html_str, out):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--etiket", default="MAGAZİN")
-    ap.add_argument("--baslik", required=True)
+    ap.add_argument("--baslik", default="")
     ap.add_argument("--alt", default="")
-    ap.add_argument("--stil", choices=["foto", "tamfoto", "yazi", "metin"], default="foto")
+    ap.add_argument("--stil", choices=["foto", "tamfoto", "yazi", "metin", "slayt"], default="foto")
     ap.add_argument("--foto")
     ap.add_argument("--cikti", required=True)
     ap.add_argument("--odak", default="center 25%", help="fotoğraf odağı, CSS background-position (ör. '20% 30%')")

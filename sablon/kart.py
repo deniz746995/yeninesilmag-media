@@ -31,7 +31,7 @@ def data_uri(path):
         return f"data:{mime};base64,{base64.b64encode(f.read()).decode()}"
 
 
-def build_html(etiket, baslik, stil, foto, alt):
+def build_html(etiket, baslik, stil, foto, alt, odak="center 25%"):
     tag_bg, tag_fg, card_bg = ETIKET_RENK.get(etiket, ETIKET_RENK["MAGAZİN"])
     css_fonts = open(FONT_CSS).read().replace("{FONTDIR}", "file://" + FONT_DIR) if os.path.exists(FONT_CSS) else ""
     e, b, a = html.escape(etiket), html.escape(baslik), html.escape(alt or "")
@@ -68,8 +68,8 @@ def build_html(etiket, baslik, stil, foto, alt):
     .rule{{width:200px;height:4px;background:#141414;margin:70px 0 40px}}
     .sub{{font:600 38px/1.3 Inter,sans-serif;color:#444;margin-top:24px}}
     .acc{{font:600 36px Inter,sans-serif;color:#333;margin-top:28px}}
-    .photo{{flex:1;margin-top:44px;border-radius:44px;background-size:cover;background-position:center 25%}}
-    .full{{background-size:cover;background-position:center 25%;justify-content:space-between}}
+    .photo{{flex:1;margin-top:44px;border-radius:44px;background-size:cover;background-position:{odak}}}
+    .full{{background-size:cover;background-position:{odak};justify-content:space-between}}
     .shade{{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 45%,rgba(40,0,10,.75) 100%)}}
     .bottom{{position:relative;z-index:2}} .white{{color:#fff}}
     </style></head><body>{body}</body></html>"""
@@ -93,6 +93,7 @@ if __name__ == "__main__":
     ap.add_argument("--stil", choices=["foto", "tamfoto", "yazi", "metin"], default="foto")
     ap.add_argument("--foto")
     ap.add_argument("--cikti", required=True)
+    ap.add_argument("--odak", default="center 25%", help="fotoğraf odağı, CSS background-position (ör. '20% 30%')")
     a = ap.parse_args()
-    render(build_html(a.etiket, a.baslik, a.stil, a.foto, a.alt), a.cikti)
+    render(build_html(a.etiket, a.baslik, a.stil, a.foto, a.alt, a.odak), a.cikti)
     print(a.cikti)
